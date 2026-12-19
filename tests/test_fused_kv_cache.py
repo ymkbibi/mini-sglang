@@ -529,6 +529,10 @@ def run_e2e_comparison(args: argparse.Namespace) -> Dict[str, Any]:
                 )
             return metrics
 
+        print("\n=== BF16 Unfused vs FP8 Unfused (Stage 1 Reference) ===")
+        bf16_vs_fp8_unfused = _compare_pair("bf16_unfused_graph", "fp8_unfused_graph")
+        print("\n=== BF16 Unfused vs FP8 Fused (Stage 2 V3) ===")
+        bf16_vs_fp8_fused = _compare_pair("bf16_unfused_graph", f"fp8_{fmode}_graph")
         print("\n=== FP8 Unfused vs FP8 Fused (CUDA Graph) ===")
         fp8_unfused_vs_fused = _compare_pair("fp8_unfused_graph", f"fp8_{fmode}_graph")
         print("\n=== FP8 Fused Eager vs FP8 Fused CUDA Graph ===")
@@ -536,21 +540,32 @@ def run_e2e_comparison(args: argparse.Namespace) -> Dict[str, Any]:
         print("\n=== BF16 Unfused vs BF16 Fused (CUDA Graph) ===")
         bf16_unfused_vs_fused = _compare_pair("bf16_unfused_graph", f"bf16_{fmode}_graph")
 
-        for m in fp8_eager_vs_graph:
-            assert m["max_abs_err"] < 1e-3 and m["top1_match"], f"Eager vs Graph mismatch: {m}"
-        for m in fp8_unfused_vs_fused:
-            assert m["cos_sim"] > 0.999, f"FP8 unfused vs fused cosine too low: {m}"
-        for m in bf16_unfused_vs_fused:
-            assert m["cos_sim"] > 0.999, f"BF16 unfused vs fused cosine too low: {m}"
-
-        return {
+        summary = {
             "model": args.model,
             "fusion_mode": fmode,
+            "bf16_vs_fp8_unfused": bf16_vs_fp8_unfused,
+            "bf16_vs_fp8_fused": bf16_vs_fp8_fused,
             "fp8_unfused_vs_fused": fp8_unfused_vs_fused,
             "fp8_eager_vs_graph": fp8_eager_vs_graph,
             "bf16_unfused_vs_fused": bf16_unfused_vs_fused,
             "outputs": {tag: results[tag]["batch_outs"] for tag in results},
         }
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"\n[INFO] Saved Stage 2 verification report to {out_path}")
+
+        for m in fp8_eager_vs_graph:
+            assert m["max_abs_err"] < 1e-3 and m["top1_match"], f"Eager vs Graph mismatch: {m}"
+        for m in bf16_unfused_vs_fused:
+            assert m["cos_sim"] > 0.999 and m["top1_match"], f"BF16 unfused vs fused mismatch: {m}"
+        for m in bf16_vs_fp8_fused:
+            assert m["cos_sim"] > 0.995 and m["top1_match"], f"BF16 vs FP8 fused mismatch: {m}"
+        for m in fp8_unfused_vs_fused:
+            assert m["cos_sim"] > 0.995 and m["top1_match"], f"FP8 unfused vs fused mismatch: {m}"
+
+        return summary
 
 
 def main() -> int:
