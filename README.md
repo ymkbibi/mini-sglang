@@ -20,6 +20,7 @@ Mini-SGLang is a compact implementation of [SGLang](https://github.com/sgl-proje
   - **Overlap Scheduling**: Hides CPU scheduling overhead with GPU computation.
   - **Tensor Parallelism**: Scales inference across multiple GPUs.
   - **Optimized Kernels**: Integrates **FlashAttention** and **FlashInfer** for maximum efficiency.
+  - **FP8 E4M3FN KV Cache & Fused Triton Kernel** (`feat/fp8-kv-cache`): Optional `--kv-cache-dtype fp8_e4m3` + `--kv-fusion-mode v3` doubles KV token capacity and fuses QK-Norm + RoPE + FP8 Quant + Paged KV Store into a single Triton kernel (see [docs/fp8_kv_cache.md](./docs/fp8_kv_cache.md)).
   - ...
 
 ## 🚀 Quick Start
@@ -184,3 +185,4 @@ python3 -m sglang.launch_server --model "Qwen/Qwen3-32B" --tp 4 \
 
 - **[Detailed Features](./docs/features.md)**: Explore all available features and command-line arguments.
 - **[System Architecture](./docs/structures.md)**: Dive deep into the design and data flow of Mini-SGLang.
+- **[FP8 KV Cache & Triton Fused Kernel](./docs/fp8_kv_cache.md)**: Design, usage, microbenchmarks, accuracy, and L4 evaluation results.

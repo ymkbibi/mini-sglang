@@ -10,6 +10,8 @@ Supports running individual stages via --steps:
 from __future__ import annotations
 
 import argparse
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -152,7 +154,9 @@ def run_online_4b(py: str, run_root: Path, model_4b: str, port: int = 1919) -> N
         str(port),
     ]
     print("\n>>> Launching server:", " ".join(server_cmd), flush=True)
-    proc = subprocess.Popen(server_cmd, stdout=server_log, stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(
+        server_cmd, stdout=server_log, stderr=subprocess.STDOUT, start_new_session=True
+    )
     try:
         _wait_for_server(port, timeout_s=300.0)
         for bs in (1, 8, 32):
@@ -179,11 +183,14 @@ def run_online_4b(py: str, run_root: Path, model_4b: str, port: int = 1919) -> N
                 ]
             )
     finally:
-        proc.terminate()
         try:
+            os.killpg(proc.pid, signal.SIGTERM)
             proc.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        except Exception:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except Exception:
+                pass
         server_log.close()
 
 

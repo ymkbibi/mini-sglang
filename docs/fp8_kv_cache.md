@@ -103,24 +103,51 @@ llm = LLM(
 | `bs=8, in=1024, out=256` | `182.58 ± 0.65` | — | `189.64 ± 0.35` | **`192.79 ± 0.75`** | `+1.66%` | `+5.59%` |
 | `bs=32, in=1024, out=256` | `405.24 ± 1.27` | `411.71 ± 0.93` (`+1.60%`) | `460.06 ± 0.57` | **`465.21 ± 1.62`** | `+1.12%` | **`+14.80%`** |
 | `bs=8, in=4096, out=256` | `107.11 ± 0.48` | `108.22 ± 0.34` (`+1.04%`) | `119.97 ± 0.44` | **`121.78 ± 0.65`** | `+1.51%` | **`+13.69%`** |
-| `bs=64, in=1536, out=256` (KV capacity bound) | `324.80` | — | **`475.28`** | *(pending L4)* | — | **`+46.3%`** (FP8 vs BF16) |
+| `bs=64, in=1536, out=256` (KV capacity bound) | `324.80` | — | **`475.28`** | — | — | **`+46.3%`** (FP8 vs BF16) |
 
-### 4.4 `nsys --cuda-graph-trace=node` Breakdown (`bs=16, in=1024, dec=32`)
+### 4.4 `Qwen3-4B` Fixed KV Token Budget (`--num-pages 70000`, Isolating Execution Efficiency)
+
+| Workload | BF16 (`9.61 GiB` KV) | FP8 + V3 (`4.81 GiB` KV) | Pure Execution Speedup |
+|---|---:|---:|---:|
+| `bs=32, in=1024, out=256` | `410.17 tok/s` | **`467.34 tok/s`** | **`+13.94%`** |
+| `bs=8, in=4096, out=256` | `107.97 tok/s` | **`122.31 tok/s`** | **`+13.28%`** |
+
+### 4.5 `Qwen3-4B` Online Serving TTFT / TPOT (`memory_ratio=0.85, in=1024, out=256`, 3 repeats)
+
+| Concurrency | BF16 TTFT P50 | FP8+V3 TTFT P50 | BF16 TPOT P50 | FP8+V3 TPOT P50 | TPOT Delta | Online Throughput |
+|---|---:|---:|---:|---:|---:|---:|
+| `bs=1` | `182.2 ms` | `180.6 ms` | `33.46 ms` | **`33.05 ms`** | `-1.2%` | `29.35 → 29.72 tok/s` (`+1.2%`) |
+| `bs=8` | `927.5 ms` | `794.1 ms` | `40.52 ms` | **`38.42 ms`** | `-5.2%` | `181.43 → 192.94 tok/s` (`+6.3%`) |
+| `bs=32` | `3463.6 ms` | `3291.4 ms` | `65.57 ms` | **`55.83 ms`** | **`-14.9%`** | `403.95 → 465.36 tok/s` (**`+15.2%`**) |
+
+### 4.6 `Qwen3-8B` Showcase on Single L4 (24 GB, `memory_ratio=0.88, cuda_graph_max_bs=32`, 2 repeats)
+- **KV Pool Capacity**: BF16 **`24,001 tokens`** (`3.30 GiB`) → FP8 E4M3FN **`48,003 tokens`** (`3.30 GiB`) — exact **2.000×**.
+
+| Workload | Required KV Tokens | BF16 (`tok/s`) | FP8 + V3 (`tok/s`) | Speedup | Bottleneck Regime |
+|---|---:|---:|---:|---:|---|
+| `bs=8, in=1024, out=256` | 10,240 | `104.67` | **`107.69`** | `+2.88%` | Fits in both (execution efficiency) |
+| `bs=32, in=1024, out=256` | 40,960 | `169.47` | **`275.37`** | **`+62.49%`** | Exceeds BF16 24k pool; fits in FP8 48k pool |
+| `bs=16, in=2048, out=256` | 36,864 | `88.35` | **`145.96`** | **`+65.21%`** | Exceeds BF16 24k pool; fits in FP8 48k pool |
+
+### 4.7 Accuracy Evaluation (`Qwen3-4B`, WikiText-2 65,472 tokens chunked-256 PPL + GSM8K 200 questions)
+
+| Config | WikiText-2 PPL | GSM8K Accuracy (200 Qs) | Delta vs BF16 |
+|---|---:|---:|---:|
+| `bf16_unfused` | `15.3912` | `185/200 (92.50%)` | baseline |
+| `bf16_v3` | `15.3906` | `187/200 (93.50%)` | `+1.00%` |
+| `fp8_unfused` | `15.1849` | `186/200 (93.00%)` | `+0.50%` |
+| **`fp8_v3`** | **`15.2113`** | **`184/200 (92.00%)`** | **`-0.50%`** (PPL no degradation) |
+
+### 4.8 `nsys --cuda-graph-trace=node` Breakdown (`bs=16, in=1024, dec=32`)
 - **Decode Attention (1,116 calls)**: `282.5 µs/layer` (BF16) → **`166.8 µs/layer`** (FP8) (**1.69× speedup**, -41.0% latency).
 - **Pre-Attention Fused Chain**:
   - FP8 Unfused: **9,504 kernel launches** across 5 kernel families (`QKRMSNorm`, `RoPE`, `clamp`, `float8_copy`, `store_kv_cache`), total **`145.39 ms`** (3.9% of total GPU time; decode median `~17.0 µs/layer`).
   - FP8 + V3: **1,188 kernel launches** of `_fused_qkv_norm_rope_store_kernel` (8× fewer launches), total **`60.41 ms`** (1.6% of total GPU time; **2.41× faster total**, decode median **`2.46 µs/layer` = 6.9× faster**).
 - **Amdahl Consistency**: Saving `85.0 ms` out of `~3,760 ms` (~2.26%) matches the measured `+1.12%–+1.66%` end-to-end throughput gain, because BF16 GEMMs (~83% of GPU time) dominate total runtime.
 
-### 4.5 Stage 3 Pending L4 Runs (`experiments/run_phase3_eval.py`)
-The following experiments are implemented and ready to execute once Colab L4 capacity is available again:
-- `Qwen3-4B` WikiText-2 Perplexity (64 × 1024 tokens, chunked 256) & GSM8K 200-question accuracy across all 4 ablation configs (`experiments/eval_accuracy.py`).
-- `Qwen3-4B` fixed-token-budget comparison (`--num-pages 70000`) & Online TTFT/TPOT (`FP8 + V3` vs Phase 0 BF16).
-- `Qwen3-8B` L4 (24 GB) capacity doubling (~28k → ~56k tokens) and high-concurrency throughput showcase (`bs=8/32 in=1024`, `bs=16 in=2048`).
-
 ---
 
 ## 5. Current Scope & Limitations
 - FP8 KV cache currently targets single-GPU `FlashInferBackend` (`--attn fi`, `page_size=1`, BF16/FP16 query, FP8 E4M3FN KV). `fa` and `trtllm` backends raise an explicit error if combined with `fp8_e4m3`.
 - Static per-tensor / per-layer dequantization scales (`k_scale`, `v_scale`) are supported; offline calibration tooling and per-head dynamic scales are left for future work.
-- All performance measurements are scoped to single-GPU NVIDIA L4 (`sm_89`) with `Qwen3-4B` (and `Qwen3-8B` pending L4 availability).
+- All performance measurements are scoped to single-GPU NVIDIA L4 (`sm_89`) with `Qwen3-4B` and `Qwen3-8B`.
