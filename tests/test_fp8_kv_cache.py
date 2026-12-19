@@ -36,10 +36,15 @@ def test_parse_args_and_config() -> None:
     from types import SimpleNamespace
     from unittest.mock import patch
 
-    from minisgl.distributed import DistributedInfo
+    from minisgl.distributed import DistributedInfo, set_tp_info
     from minisgl.engine.config import EngineConfig
     from minisgl.engine.engine import _adjust_config
     from minisgl.server.args import parse_args
+
+    try:
+        set_tp_info(rank=0, size=1)
+    except (AssertionError, RuntimeError):
+        pass
 
     # Default --kv-cache-dtype auto resolves to model dtype
     sa_auto, _ = parse_args(["--model-path", "dummy", "--dtype", "bfloat16"])
@@ -139,7 +144,7 @@ def test_mha_kvcache_fp8_store_and_clamping() -> None:
 
     try:
         set_tp_info(rank=0, size=1)
-    except AssertionError:
+    except (AssertionError, RuntimeError):
         pass
 
     device = torch.device("cuda:0")
@@ -241,7 +246,7 @@ def test_flashinfer_backend_fp8_integration() -> None:
 
     try:
         set_tp_info(rank=0, size=1)
-    except AssertionError:
+    except (AssertionError, RuntimeError):
         pass
 
     device = torch.device("cuda:0")
