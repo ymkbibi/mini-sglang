@@ -40,6 +40,9 @@ def main() -> None:
     parser.add_argument("--cuda-graph-max-bs", type=int, default=64)
     parser.add_argument("--memory-ratio", type=float, default=0.85)
     parser.add_argument("--max-seq-len-override", type=int, default=4096)
+    parser.add_argument("--kv-cache-dtype", choices=["auto", "fp8_e4m3"], default="auto")
+    parser.add_argument("--kv-cache-k-scale", type=float, default=1.0)
+    parser.add_argument("--kv-cache-v-scale", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--torch-profiler",
@@ -63,6 +66,9 @@ def main() -> None:
         max_seq_len_override=args.max_seq_len_override,
         cuda_graph_max_bs=args.cuda_graph_max_bs,
         cache_type="naive",
+        kv_cache_dtype=args.kv_cache_dtype,
+        kv_cache_k_scale=args.kv_cache_k_scale,
+        kv_cache_v_scale=args.kv_cache_v_scale,
     )
 
     # Warmup: trigger JIT compilations and CUDA graph replay paths

@@ -19,6 +19,12 @@ class BaseKVCachePool(ABC):
     @abstractmethod
     def v_cache(self, index: int) -> torch.Tensor: ...
 
+    def k_scale(self, index: int) -> float:
+        return 1.0
+
+    def v_scale(self, index: int) -> float:
+        return 1.0
+
     @abstractmethod
     def store_kv(
         self, k: torch.Tensor, v: torch.Tensor, out_loc: torch.Tensor, layer_id: int

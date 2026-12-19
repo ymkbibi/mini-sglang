@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Tuple
 
 import torch
 from minisgl.distributed import DistributedInfo
@@ -17,6 +17,9 @@ class EngineConfig:
     model_path: str
     tp_info: DistributedInfo
     dtype: torch.dtype
+    kv_cache_dtype: torch.dtype | str | None = None
+    kv_cache_k_scale: float | Tuple[float, ...] = 1.0
+    kv_cache_v_scale: float | Tuple[float, ...] = 1.0
     max_running_req: int = 256
     attention_backend: str = "auto"
     moe_backend: str = "auto"

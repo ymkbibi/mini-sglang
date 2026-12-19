@@ -120,6 +120,9 @@ def run_offline(args: argparse.Namespace) -> Dict[str, Any]:
         "max_extend_tokens": args.max_prefill_length,
         "cuda_graph_max_bs": args.cuda_graph_max_bs,
         "cache_type": args.cache_type,
+        "kv_cache_dtype": args.kv_cache_dtype,
+        "kv_cache_k_scale": args.kv_cache_k_scale,
+        "kv_cache_v_scale": args.kv_cache_v_scale,
     }
     if args.max_seq_len_override is not None:
         llm_kwargs["max_seq_len_override"] = args.max_seq_len_override
@@ -131,6 +134,7 @@ def run_offline(args: argparse.Namespace) -> Dict[str, Any]:
 
     kv_tokens = int(llm.engine.num_pages)
     kv_bytes = int(llm.engine.kv_cache._kv_buffer.numel() * llm.engine.kv_cache._kv_buffer.element_size())
+    kv_dtype_str = str(llm.engine.kv_cache.dtype)
 
     # Warmup (excluded from steady-state measurements)
     t_warm_start = time.perf_counter()
@@ -188,6 +192,7 @@ def run_offline(args: argparse.Namespace) -> Dict[str, Any]:
         "mode": "offline",
         "init_time_s": init_time_s,
         "warmup_time_s": warmup_time_s,
+        "kv_cache_dtype": kv_dtype_str,
         "kv_cache_tokens": kv_tokens,
         "kv_cache_gib": kv_bytes / (1 << 30),
         "summary": {
@@ -293,6 +298,9 @@ def main() -> None:
     parser.add_argument("--max-seq-len-override", type=int, default=4096)
     parser.add_argument("--num-pages", type=int, default=None)
     parser.add_argument("--cache-type", choices=["radix", "naive"], default="naive")
+    parser.add_argument("--kv-cache-dtype", choices=["auto", "fp8_e4m3"], default="auto")
+    parser.add_argument("--kv-cache-k-scale", type=float, default=1.0)
+    parser.add_argument("--kv-cache-v-scale", type=float, default=1.0)
     parser.add_argument("--run-dir", type=str, default="/content/runs/bf16_baseline")
     args = parser.parse_args()
 

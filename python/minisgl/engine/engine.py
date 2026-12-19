@@ -38,7 +38,9 @@ class Engine:
         self.stream = torch.cuda.Stream()
         torch.cuda.set_stream(self.stream)
         self.dtype = config.dtype
-        self.ctx = Context(config.page_size)
+        assert isinstance(config.kv_cache_dtype, torch.dtype)
+        self.kv_cache_dtype = config.kv_cache_dtype
+        self.ctx = Context(config.page_size, dtype=self.dtype)
         set_global_ctx(self.ctx)
 
         self.tp_cpu_group = self._init_communication(config)
@@ -59,7 +61,9 @@ class Engine:
             num_pages=self.num_pages + 1,  # +1 for dummy page
             page_size=config.page_size,
             device=self.device,
-            dtype=self.dtype,
+            dtype=self.kv_cache_dtype,
+            k_scale=config.kv_cache_k_scale,
+            v_scale=config.kv_cache_v_scale,
         )
 
         # ======================= Page table initialization ========================
@@ -152,7 +156,7 @@ class Engine:
             * config.model_config.head_dim
             * div_even(config.model_config.num_kv_heads, config.tp_info.size, allow_replicate=True)
             * config.page_size
-            * self.dtype.itemsize
+            * self.kv_cache_dtype.itemsize
             * config.model_config.num_layers
         )
         num_pages = config.num_page_override
@@ -164,7 +168,10 @@ class Engine:
         assert num_pages > 1, "Not enough memory for KV cache, try reducing --num-pages"
         num_tokens = num_pages * config.page_size
         real_kv_size = num_pages * cache_per_page
-        logger.info(f"Allocating {num_tokens} tokens for KV cache, K + V = {mem_GB(real_kv_size)}")
+        logger.info(
+            f"Allocating {num_tokens} tokens for KV cache "
+            f"(dtype={self.kv_cache_dtype}), K + V = {mem_GB(real_kv_size)}"
+        )
         return num_pages
 
     def _sync_get_memory(self) -> Tuple[int, int]:
@@ -218,6 +225,37 @@ def _align_up_32(num: int) -> int:
 def _adjust_config(config: EngineConfig):
     def override(attr: str, value: Any):  # this is dangerous, use with caution
         object.__setattr__(config, attr, value)
+
+    kv_dtype = config.kv_cache_dtype
+    if kv_dtype is None or kv_dtype == "auto":
+        override("kv_cache_dtype", config.dtype)
+    elif kv_dtype == "fp8_e4m3":
+        override("kv_cache_dtype", torch.float8_e4m3fn)
+    elif not isinstance(kv_dtype, torch.dtype):
+        raise ValueError(f"Unsupported kv_cache_dtype: {kv_dtype!r}")
+
+    if config.kv_cache_dtype == torch.float8_e4m3fn:
+        if config.dtype not in (torch.bfloat16, torch.float16):
+            raise ValueError(
+                f"FP8 KV cache requires float16 or bfloat16 model dtype, got {config.dtype}"
+            )
+        if config.attention_backend == "auto":
+            override("attention_backend", "fi")
+            logger.info_rank0("Auto-selected attention backend: fi (required for FP8 KV cache)")
+        elif config.attention_backend != "fi":
+            raise ValueError(
+                f"FP8 KV cache currently only supports attention_backend='fi', "
+                f"got '{config.attention_backend}'"
+            )
+        if config.page_size != 1:
+            raise ValueError(
+                f"FP8 KV cache with FlashInfer requires page_size=1, got {config.page_size}"
+            )
+    elif config.kv_cache_dtype != config.dtype:
+        raise ValueError(
+            f"Unsupported kv_cache_dtype={config.kv_cache_dtype} for model dtype={config.dtype}. "
+            "Use 'auto' (same as model dtype) or 'fp8_e4m3'."
+        )
 
     if config.attention_backend == "auto":
         backend = "trtllm" if is_sm100_supported() else ("fa,fi" if is_sm90_supported() else "fi")

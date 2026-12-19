@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import os
 from dataclasses import dataclass
 from typing import List, Tuple
@@ -81,6 +82,28 @@ def parse_args(args: List[str], run_shell: bool = False) -> Tuple[ServerArgs, bo
         default="auto",
         choices=["auto", "float16", "bfloat16", "float32"],
         help="Data type for model weights and activations. 'auto' will use FP16 for FP32/FP16 models and BF16 for BF16 models.",
+    )
+
+    parser.add_argument(
+        "--kv-cache-dtype",
+        type=str,
+        default="auto",
+        choices=["auto", "fp8_e4m3"],
+        help="Data type for KV cache storage. 'auto' uses the same dtype as model weights; 'fp8_e4m3' uses FP8 E4M3FN.",
+    )
+
+    parser.add_argument(
+        "--kv-cache-k-scale",
+        type=float,
+        default=1.0,
+        help="Static dequantization scale for FP8 K cache (x ~= k_scale * x_fp8). Must be positive.",
+    )
+
+    parser.add_argument(
+        "--kv-cache-v-scale",
+        type=float,
+        default=1.0,
+        help="Static dequantization scale for FP8 V cache (x ~= v_scale * x_fp8). Must be positive.",
     )
 
     parser.add_argument(
@@ -259,6 +282,18 @@ def parse_args(args: List[str], run_shell: bool = False) -> Tuple[ServerArgs, bo
         "float32": torch.float32,
     }
     kwargs["dtype"] = DTYPE_MAP[dtype_str] if isinstance(dtype_str, str) else dtype_str
+    KV_DTYPE_MAP = {
+        "auto": kwargs["dtype"],
+        "fp8_e4m3": torch.float8_e4m3fn,
+    }
+    kv_dtype_str = kwargs["kv_cache_dtype"]
+    kwargs["kv_cache_dtype"] = (
+        KV_DTYPE_MAP[kv_dtype_str] if isinstance(kv_dtype_str, str) else kv_dtype_str
+    )
+    for scale_key in ("kv_cache_k_scale", "kv_cache_v_scale"):
+        scale_val = kwargs[scale_key]
+        if not math.isfinite(scale_val) or scale_val <= 0.0:
+            raise ValueError(f"--{scale_key.replace('_', '-')} must be finite and > 0, got {scale_val}")
     kwargs["tp_info"] = DistributedInfo(0, kwargs["tensor_parallel_size"])
     del kwargs["tensor_parallel_size"]
 
