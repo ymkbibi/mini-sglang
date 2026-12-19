@@ -7,6 +7,7 @@ import torch
 from minisgl.attention import create_attention_backend
 from minisgl.core import Batch, Context, Req, set_global_ctx
 from minisgl.distributed import destroy_distributed, enable_pynccl_distributed, set_tp_info
+from minisgl.env import ENV
 from minisgl.kvcache import create_kvcache_pool
 from minisgl.layers import set_rope_device
 from minisgl.models import create_model, load_weight
@@ -40,7 +41,9 @@ class Engine:
         self.dtype = config.dtype
         assert isinstance(config.kv_cache_dtype, torch.dtype)
         self.kv_cache_dtype = config.kv_cache_dtype
-        self.ctx = Context(config.page_size, dtype=self.dtype)
+        assert isinstance(config.kv_fusion_mode, str)
+        self.kv_fusion_mode = config.kv_fusion_mode
+        self.ctx = Context(config.page_size, dtype=self.dtype, kv_fusion_mode=self.kv_fusion_mode)
         set_global_ctx(self.ctx)
 
         self.tp_cpu_group = self._init_communication(config)
@@ -64,6 +67,7 @@ class Engine:
             dtype=self.kv_cache_dtype,
             k_scale=config.kv_cache_k_scale,
             v_scale=config.kv_cache_v_scale,
+            fusion_mode=self.kv_fusion_mode,
         )
 
         # ======================= Page table initialization ========================
@@ -225,6 +229,18 @@ def _align_up_32(num: int) -> int:
 def _adjust_config(config: EngineConfig):
     def override(attr: str, value: Any):  # this is dangerous, use with caution
         object.__setattr__(config, attr, value)
+
+    fusion_mode = config.kv_fusion_mode
+    if fusion_mode is None:
+        fusion_mode = ENV.KV_FUSION_MODE.value
+    fusion_mode = fusion_mode.strip().lower()
+    if fusion_mode not in ("unfused", "v1", "v2", "v3"):
+        raise ValueError(
+            f"Unsupported kv_fusion_mode: {fusion_mode!r}. Expected one of 'unfused', 'v1', 'v2', 'v3'."
+        )
+    override("kv_fusion_mode", fusion_mode)
+    if fusion_mode != "unfused":
+        logger.info_rank0(f"Enabled Triton KV fusion mode: {fusion_mode}")
 
     kv_dtype = config.kv_cache_dtype
     if kv_dtype is None or kv_dtype == "auto":

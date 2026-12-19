@@ -107,6 +107,14 @@ def parse_args(args: List[str], run_shell: bool = False) -> Tuple[ServerArgs, bo
     )
 
     parser.add_argument(
+        "--kv-fusion-mode",
+        type=str,
+        default=None,
+        choices=["unfused", "v1", "v2", "v3"],
+        help="Triton KV fusion mode: 'unfused' (default), 'v1' (quant+store), 'v2' (Q norm+rope, KV norm+rope+quant+store), 'v3' (full QKV norm+rope+quant+store). Falls back to MINISGL_KV_FUSION_MODE.",
+    )
+
+    parser.add_argument(
         "--tensor-parallel-size",
         "--tp-size",
         type=int,

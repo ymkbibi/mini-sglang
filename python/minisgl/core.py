@@ -101,6 +101,7 @@ class Batch:
 class Context:
     page_size: int
     dtype: torch.dtype = torch.bfloat16
+    kv_fusion_mode: str = "unfused"
     # NOTE: this table always treat page_size = 1
     page_table: torch.Tensor = field(init=False)
     attn_backend: BaseAttnBackend = field(init=False)

@@ -47,6 +47,53 @@ class AttentionLayer(StateLessOP):
     def forward(self, qkv: torch.Tensor) -> torch.Tensor:
         ctx = get_global_ctx()
         q, k, v = qkv.split([self.qo_attn_dim, self.kv_attn_dim, self.kv_attn_dim], dim=-1)
+        fusion_mode = ctx.kv_fusion_mode
+
+        if fusion_mode == "v3":
+            ctx.kv_cache.store_qkv_norm_rope(
+                q=q,
+                k=k,
+                v=v,
+                out_loc=ctx.batch.out_loc,
+                layer_id=self.layer_id,
+                positions=ctx.batch.positions,
+                cos_sin_cache=self.rotary._cos_sin_cache,
+                num_qo_heads=self.num_qo_heads,
+                q_norm_weight=self.q_norm.weight if self.q_norm is not None else None,
+                k_norm_weight=self.k_norm.weight if self.k_norm is not None else None,
+                q_eps=self.q_norm.eps if self.q_norm is not None else 1e-6,
+                k_eps=self.k_norm.eps if self.k_norm is not None else 1e-6,
+            )
+            q = q.view(-1, self.num_qo_heads, self.head_dim)
+            o = ctx.attn_backend.forward(q, None, None, self.layer_id, ctx.batch)
+            return o.view(-1, self.qo_attn_dim)
+
+        if fusion_mode == "v2":
+            from minisgl.kernel import fused_q_norm_rope_triton
+
+            fused_q_norm_rope_triton(
+                q=q,
+                positions=ctx.batch.positions,
+                cos_sin_cache=self.rotary._cos_sin_cache,
+                num_qo_heads=self.num_qo_heads,
+                head_dim=self.head_dim,
+                q_norm_weight=self.q_norm.weight if self.q_norm is not None else None,
+                q_eps=self.q_norm.eps if self.q_norm is not None else 1e-6,
+            )
+            ctx.kv_cache.store_kv_norm_rope(
+                k=k,
+                v=v,
+                out_loc=ctx.batch.out_loc,
+                layer_id=self.layer_id,
+                positions=ctx.batch.positions,
+                cos_sin_cache=self.rotary._cos_sin_cache,
+                k_norm_weight=self.k_norm.weight if self.k_norm is not None else None,
+                k_eps=self.k_norm.eps if self.k_norm is not None else 1e-6,
+            )
+            q = q.view(-1, self.num_qo_heads, self.head_dim)
+            o = ctx.attn_backend.forward(q, None, None, self.layer_id, ctx.batch)
+            return o.view(-1, self.qo_attn_dim)
+
         if self.q_norm is not None:
             self.q_norm.forward_inplace(q.view(-1, self.num_qo_heads, self.head_dim))
         if self.k_norm is not None:

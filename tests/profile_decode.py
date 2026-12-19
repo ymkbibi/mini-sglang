@@ -43,6 +43,9 @@ def main() -> None:
     parser.add_argument("--kv-cache-dtype", choices=["auto", "fp8_e4m3"], default="auto")
     parser.add_argument("--kv-cache-k-scale", type=float, default=1.0)
     parser.add_argument("--kv-cache-v-scale", type=float, default=1.0)
+    parser.add_argument(
+        "--kv-fusion-mode", choices=["unfused", "v1", "v2", "v3"], default="unfused"
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--torch-profiler",
@@ -69,6 +72,7 @@ def main() -> None:
         kv_cache_dtype=args.kv_cache_dtype,
         kv_cache_k_scale=args.kv_cache_k_scale,
         kv_cache_v_scale=args.kv_cache_v_scale,
+        kv_fusion_mode=args.kv_fusion_mode,
     )
 
     # Warmup: trigger JIT compilations and CUDA graph replay paths

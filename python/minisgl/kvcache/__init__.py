@@ -32,6 +32,7 @@ def create_kvcache_pool(
     device: torch.device,
     k_scale: float | Sequence[float] = 1.0,
     v_scale: float | Sequence[float] = 1.0,
+    fusion_mode: str = "unfused",
 ) -> BaseKVCachePool:
     from .mha_pool import MHAKVCache  # TODO: support other variants (e.g. MLA)
 
@@ -45,6 +46,7 @@ def create_kvcache_pool(
         dtype=dtype,
         k_scale=k_scale,
         v_scale=v_scale,
+        fusion_mode=fusion_mode,
     )
 
 

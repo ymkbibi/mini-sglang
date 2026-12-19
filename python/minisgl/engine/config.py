@@ -20,6 +20,7 @@ class EngineConfig:
     kv_cache_dtype: torch.dtype | str | None = None
     kv_cache_k_scale: float | Tuple[float, ...] = 1.0
     kv_cache_v_scale: float | Tuple[float, ...] = 1.0
+    kv_fusion_mode: str | None = None
     max_running_req: int = 256
     attention_backend: str = "auto"
     moe_backend: str = "auto"

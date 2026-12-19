@@ -30,6 +30,36 @@ class BaseKVCachePool(ABC):
         self, k: torch.Tensor, v: torch.Tensor, out_loc: torch.Tensor, layer_id: int
     ) -> None: ...
 
+    def store_kv_norm_rope(
+        self,
+        k: torch.Tensor,
+        v: torch.Tensor,
+        out_loc: torch.Tensor,
+        layer_id: int,
+        positions: torch.Tensor,
+        cos_sin_cache: torch.Tensor,
+        k_norm_weight: torch.Tensor | None = None,
+        k_eps: float = 1e-6,
+    ) -> None:
+        raise NotImplementedError("store_kv_norm_rope is not implemented for this KV cache pool")
+
+    def store_qkv_norm_rope(
+        self,
+        q: torch.Tensor,
+        k: torch.Tensor,
+        v: torch.Tensor,
+        out_loc: torch.Tensor,
+        layer_id: int,
+        positions: torch.Tensor,
+        cos_sin_cache: torch.Tensor,
+        num_qo_heads: int,
+        q_norm_weight: torch.Tensor | None = None,
+        k_norm_weight: torch.Tensor | None = None,
+        q_eps: float = 1e-6,
+        k_eps: float = 1e-6,
+    ) -> None:
+        raise NotImplementedError("store_qkv_norm_rope is not implemented for this KV cache pool")
+
     @property
     @abstractmethod
     def device(self) -> torch.device: ...

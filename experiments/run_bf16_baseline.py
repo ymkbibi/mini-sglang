@@ -123,6 +123,7 @@ def run_offline(args: argparse.Namespace) -> Dict[str, Any]:
         "kv_cache_dtype": args.kv_cache_dtype,
         "kv_cache_k_scale": args.kv_cache_k_scale,
         "kv_cache_v_scale": args.kv_cache_v_scale,
+        "kv_fusion_mode": args.kv_fusion_mode,
     }
     if args.max_seq_len_override is not None:
         llm_kwargs["max_seq_len_override"] = args.max_seq_len_override
@@ -193,6 +194,7 @@ def run_offline(args: argparse.Namespace) -> Dict[str, Any]:
         "init_time_s": init_time_s,
         "warmup_time_s": warmup_time_s,
         "kv_cache_dtype": kv_dtype_str,
+        "kv_fusion_mode": llm.engine.kv_fusion_mode,
         "kv_cache_tokens": kv_tokens,
         "kv_cache_gib": kv_bytes / (1 << 30),
         "summary": {
@@ -301,6 +303,9 @@ def main() -> None:
     parser.add_argument("--kv-cache-dtype", choices=["auto", "fp8_e4m3"], default="auto")
     parser.add_argument("--kv-cache-k-scale", type=float, default=1.0)
     parser.add_argument("--kv-cache-v-scale", type=float, default=1.0)
+    parser.add_argument(
+        "--kv-fusion-mode", choices=["unfused", "v1", "v2", "v3"], default="unfused"
+    )
     parser.add_argument("--run-dir", type=str, default="/content/runs/bf16_baseline")
     args = parser.parse_args()
 

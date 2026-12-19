@@ -53,6 +53,7 @@ class MHAKVCache(BaseKVCachePool):
         device: torch.device,
         k_scale: float | Sequence[float] = 1.0,
         v_scale: float | Sequence[float] = 1.0,
+        fusion_mode: str = "unfused",
     ) -> None:
         tp_info = get_tp_info()
         local_kv_heads = div_even(num_kv_heads, tp_info.size, allow_replicate=True)
@@ -72,6 +73,7 @@ class MHAKVCache(BaseKVCachePool):
         self._kv_dim = local_kv_heads * head_dim
         self._storage_shape = (num_pages * page_size, local_kv_heads, head_dim)
         self._is_fp8 = dtype == torch.float8_e4m3fn
+        self._fusion_mode = fusion_mode
         self._k_scales = _normalize_scales(k_scale, num_layers, "k_scale")
         self._v_scales = _normalize_scales(v_scale, num_layers, "v_scale")
         self._k_inv_scales = tuple(1.0 / s for s in self._k_scales)
@@ -92,10 +94,25 @@ class MHAKVCache(BaseKVCachePool):
     def store_kv(
         self, k: torch.Tensor, v: torch.Tensor, out_loc: torch.Tensor, layer_id: int
     ) -> None:
-        from minisgl.kernel import store_cache
-
         k_cache = self._k_buffer[layer_id].view(self._storage_shape)
         v_cache = self._v_buffer[layer_id].view(self._storage_shape)
+
+        if self._fusion_mode == "v1":
+            from minisgl.kernel import fused_quant_store_kv_triton
+
+            fused_quant_store_kv_triton(
+                k=k,
+                v=v,
+                k_cache=k_cache,
+                v_cache=v_cache,
+                out_loc=out_loc,
+                k_scale=self._k_scales[layer_id],
+                v_scale=self._v_scales[layer_id],
+            )
+            return
+
+        from minisgl.kernel import store_cache
+
         if self._is_fp8:
             # Stage 1 v1 reference write path: PyTorch clamp + cast to FP8 E4M3FN, then copy via
             # uint8 byte-view through the existing warp-copy store kernel.
@@ -128,6 +145,68 @@ class MHAKVCache(BaseKVCachePool):
             indices=out_loc,
             k=k,
             v=v,
+        )
+
+    def store_kv_norm_rope(
+        self,
+        k: torch.Tensor,
+        v: torch.Tensor,
+        out_loc: torch.Tensor,
+        layer_id: int,
+        positions: torch.Tensor,
+        cos_sin_cache: torch.Tensor,
+        k_norm_weight: torch.Tensor | None = None,
+        k_eps: float = 1e-6,
+    ) -> None:
+        from minisgl.kernel import fused_kv_norm_rope_store_triton
+
+        fused_kv_norm_rope_store_triton(
+            k=k,
+            v=v,
+            k_cache=self._k_buffer[layer_id].view(self._storage_shape),
+            v_cache=self._v_buffer[layer_id].view(self._storage_shape),
+            out_loc=out_loc,
+            positions=positions,
+            cos_sin_cache=cos_sin_cache,
+            k_norm_weight=k_norm_weight,
+            k_eps=k_eps,
+            k_scale=self._k_scales[layer_id],
+            v_scale=self._v_scales[layer_id],
+        )
+
+    def store_qkv_norm_rope(
+        self,
+        q: torch.Tensor,
+        k: torch.Tensor,
+        v: torch.Tensor,
+        out_loc: torch.Tensor,
+        layer_id: int,
+        positions: torch.Tensor,
+        cos_sin_cache: torch.Tensor,
+        num_qo_heads: int,
+        q_norm_weight: torch.Tensor | None = None,
+        k_norm_weight: torch.Tensor | None = None,
+        q_eps: float = 1e-6,
+        k_eps: float = 1e-6,
+    ) -> None:
+        from minisgl.kernel import fused_qkv_norm_rope_store_triton
+
+        fused_qkv_norm_rope_store_triton(
+            q=q,
+            k=k,
+            v=v,
+            k_cache=self._k_buffer[layer_id].view(self._storage_shape),
+            v_cache=self._v_buffer[layer_id].view(self._storage_shape),
+            out_loc=out_loc,
+            positions=positions,
+            cos_sin_cache=cos_sin_cache,
+            num_qo_heads=num_qo_heads,
+            q_norm_weight=q_norm_weight,
+            k_norm_weight=k_norm_weight,
+            q_eps=q_eps,
+            k_eps=k_eps,
+            k_scale=self._k_scales[layer_id],
+            v_scale=self._v_scales[layer_id],
         )
 
     @property
