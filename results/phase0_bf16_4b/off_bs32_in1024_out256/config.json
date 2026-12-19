@@ -1,0 +1,18 @@
+{
+  "mode": "offline",
+  "model": "Qwen/Qwen3-4B",
+  "port": 1919,
+  "num_reqs": 32,
+  "input_len": 1024,
+  "output_len": 256,
+  "repeats": 3,
+  "seed": 42,
+  "memory_ratio": 0.85,
+  "cuda_graph_max_bs": 64,
+  "max_running_req": 256,
+  "max_prefill_length": 8192,
+  "max_seq_len_override": 4608,
+  "num_pages": null,
+  "cache_type": "naive",
+  "run_dir": "/content/runs/phase0_bf16_4b/off_bs32_in1024_out256"
+}

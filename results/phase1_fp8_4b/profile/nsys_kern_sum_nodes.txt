@@ -1,0 +1,40 @@
+Generating SQLite file /content/runs/phase1_fp8_4b/profile/decode_fp8_bs16_nodes.sqlite from /content/runs/phase1_fp8_4b/profile/decode_fp8_bs16_nodes.nsys-rep
+Processing [/content/runs/phase1_fp8_4b/profile/decode_fp8_bs16_nodes.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
++----------+-----------------+-----------+-------------+-------------+-----------+------------+-------------+------------------------------------------------------------------------------------------------------+
+| Time (%) | Total Time (ns) | Instances |  Avg (ns)   |  Med (ns)   | Min (ns)  |  Max (ns)  | StdDev (ns) |                                                 Name                                                 |
++----------+-----------------+-----------+-------------+-------------+-----------+------------+-------------+------------------------------------------------------------------------------------------------------+
+|     34.3 |   1,288,527,956 |       144 | 8,948,110.8 | 7,375,632.5 | 3,222,099 | 14,576,451 | 4,627,053.0 | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Par… |
+|     20.8 |     783,057,412 |     3,348 |   233,888.1 |   205,599.0 |    87,712 |    417,022 |   131,384.1 | void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(T1::Par… |
+|     13.6 |     510,571,515 |        72 | 7,091,271.0 | 7,063,410.0 | 5,612,201 |  7,567,520 |   250,401.0 | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x256_32x3_tn_align8>(T1::Par… |
+|      6.7 |     250,772,821 |     1,149 |   218,253.1 |   131,648.0 |   129,023 |  3,259,250 |   504,051.0 | void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(T1::Par… |
+|      5.7 |     215,570,771 |        72 | 2,994,038.5 | 3,003,571.5 | 2,423,254 |  3,230,962 |   118,070.2 | ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn                                           |
+|      5.0 |     186,122,337 |     1,116 |   166,776.3 |   164,991.0 |   158,591 |    224,287 |     9,069.2 | void flashinfer::BatchPrefillWithPagedKVCacheKernel<(bool)1, flashinfer::KernelTraits<(flashinfer::… |
+|      3.7 |     140,479,597 |        72 | 1,951,105.5 | 1,951,159.5 | 1,939,575 |  1,961,784 |     4,698.4 | void flashinfer::activation::act_and_mul_kernel<__nv_bfloat16, &silu, (unsigned int)8>(T1 *, const … |
+|      3.1 |     115,863,100 |        72 | 1,609,209.7 | 1,614,889.0 | 1,136,956 |  1,750,233 |    79,111.0 | void flashinfer::BatchPrefillWithPagedKVCacheKernel<(bool)1, flashinfer::KernelTraits<(flashinfer::… |
+|      2.6 |      96,978,412 |     2,376 |    40,815.8 |     4,224.0 |     3,296 |    655,966 |   144,974.9 | kernel_cutlass_kernel_flashinfernormkernelsfused_add_rmsnormFusedAddRMSNormKernel_object_at__tensor… |
+|      1.5 |      56,678,164 |        72 |   787,196.7 |   786,253.0 |   766,525 |    807,708 |     8,695.4 | void flashinfer::BatchQKApplyRotaryPosIdsCosSinCacheKernel<(bool)0, (unsigned int)128, (unsigned in… |
+|      1.4 |      50,772,170 |     2,376 |    21,368.8 |     2,112.0 |     1,728 |    505,053 |    87,937.0 | kernel_cutlass_kernel_flashinfernormkernelsrmsnormQKRMSNormKernel_object_at__tensorptrbf16gmemalign… |
+|      0.6 |      20,788,312 |     2,376 |     8,749.3 |     2,688.0 |     2,464 |    117,248 |    23,904.3 | void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_nocast<at::n… |
+|      0.5 |      17,857,302 |        72 |   248,018.1 |   248,543.0 |   242,207 |    251,775 |     2,420.4 | void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<c10::BFloat16>, std:… |
+|      0.2 |       8,863,125 |     2,376 |     3,730.3 |     1,664.0 |     1,567 |     38,623 |     8,102.9 | void at::native::vectorized_elementwise_kernel<(int)4, at::native::float8_copy_kernel_cuda(at::Tens… |
+|      0.2 |       5,696,709 |     1,188 |     4,795.2 |     1,664.0 |     1,536 |     69,888 |    12,245.6 | void <unnamed>::store_kv_cache<(unsigned long)128, (unsigned long)1, (bool)0, (unsigned long)1024, … |
+|      0.1 |       3,370,389 |     1,116 |     3,020.1 |     3,008.0 |     2,656 |      3,903 |       177.8 | void flashinfer::activation::act_and_mul_split_kernel<__nv_bfloat16, &silu, (unsigned int)8, (unsig… |
+|      0.1 |       2,591,663 |     1,116 |     2,322.3 |     2,304.0 |     2,048 |      3,232 |       147.3 | void flashinfer::BatchQKApplyRotaryPosIdsCosSinCacheHeadParallelismKernel<(bool)0, (unsigned int)12… |
+|      0.0 |         784,606 |        33 |    23,775.9 |     4,224.0 |     4,032 |    326,879 |    77,952.0 | kernel_cutlass_kernel_flashinfernormkernelsrmsnormRMSNormKernel_object_at__tensorptrbf16gmemalign12… |
+|      0.0 |         748,990 |        31 |    24,161.0 |    23,967.0 |    23,488 |     27,232 |       670.7 | void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator… |
+|      0.0 |         643,357 |        31 |    20,753.5 |    20,672.0 |    19,776 |     24,736 |       930.4 | void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::ArgMaxOps<… |
+|      0.0 |         519,198 |        33 |    15,733.3 |     2,336.0 |     2,208 |    248,159 |    53,789.1 | void <unnamed>::index_kernel<(unsigned long)128, (unsigned long)1, (bool)0, (unsigned long)5120, (u… |
+|      0.0 |         431,198 |        66 |     6,533.3 |     4,320.0 |     3,936 |     19,360 |     3,376.1 | void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void … |
+|      0.0 |         427,229 |        66 |     6,473.2 |     4,416.0 |     3,744 |     21,504 |     4,589.5 | void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void … |
+|      0.0 |         246,365 |        33 |     7,465.6 |     8,864.0 |     1,920 |     12,288 |     3,631.8 | void at::native::<unnamed>::CatArrayBatchedCopy_alignedK_contig<at::native::<unnamed>::OpaqueType<(… |
+|      0.0 |         226,976 |        35 |     6,485.0 |     4,544.0 |     2,400 |     15,072 |     4,306.2 | void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator… |
+|      0.0 |          81,024 |        33 |     2,455.3 |     2,368.0 |     2,272 |      3,328 |       233.1 | void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator… |
+|      0.0 |          62,656 |         3 |    20,885.3 |    23,008.0 |    15,456 |     24,192 |     4,739.1 | void at::native::<unnamed>::CatArrayBatchedCopy<at::native::<unnamed>::OpaqueType<(unsigned int)4>,… |
+|      0.0 |          47,392 |         2 |    23,696.0 |    23,696.0 |    23,648 |     23,744 |        67.9 | void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<c10::BFloat16, at::native::Ar… |
+|      0.0 |          10,080 |         2 |     5,040.0 |     5,040.0 |     4,896 |      5,184 |       203.6 | void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctorOnSelf_add<int>, std::array<cha… |
+|      0.0 |           6,016 |         2 |     3,008.0 |     3,008.0 |     3,008 |      3,008 |         0.0 | void at::native::vectorized_gather_kernel<(int)16, long>(char *, char *, T2 *, int, long, long, lon… |
++----------+-----------------+-----------+-------------+-------------+-----------+------------+-------------+------------------------------------------------------------------------------------------------------+
+

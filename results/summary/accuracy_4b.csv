@@ -1,0 +1,5 @@
+config,kv_cache_dtype,kv_fusion_mode,kv_tokens,wikitext2_ppl,wikitext2_avg_nll,ppl_delta_vs_bf16,gsm8k_correct,gsm8k_total,gsm8k_accuracy_pct,gsm8k_delta_vs_bf16_pct,gsm8k_avg_output_tokens
+bf16_unfused,torch.bfloat16,unfused,74174,15.3912,2.7338,0.0,185,200,92.5,0.0,160.13
+bf16_v3,torch.bfloat16,v3,74174,15.3906,2.7338,-0.0005,187,200,93.5,1.0,159.88
+fp8_unfused,torch.float8_e4m3fn,unfused,148348,15.1849,2.7203,-0.2063,186,200,93.0,0.5,159.29
+fp8_v3,torch.float8_e4m3fn,v3,148348,15.2113,2.722,-0.1799,184,200,92.0,-0.5,160.32

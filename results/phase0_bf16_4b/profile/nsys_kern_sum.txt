@@ -1,0 +1,33 @@
+Generating SQLite file /content/runs/phase0_bf16_4b/profile/decode_bf16_bs16.sqlite from /content/runs/phase0_bf16_4b/profile/decode_bf16_bs16.nsys-rep
+Processing [/content/runs/phase0_bf16_4b/profile/decode_bf16_bs16.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
++----------+-----------------+-----------+-------------+-------------+-----------+------------+-------------+------------------------------------------------------------------------------------------------------+
+| Time (%) | Total Time (ns) | Instances |  Avg (ns)   |  Med (ns)   | Min (ns)  |  Max (ns)  | StdDev (ns) |                                                 Name                                                 |
++----------+-----------------+-----------+-------------+-------------+-----------+------------+-------------+------------------------------------------------------------------------------------------------------+
+|     51.7 |   1,311,525,992 |       144 | 9,107,819.4 | 7,381,730.0 | 3,146,707 | 15,726,784 | 4,730,968.5 | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Par… |
+|     20.5 |     520,603,888 |        72 | 7,230,609.6 | 7,159,187.0 | 5,496,650 |  8,041,792 |   387,915.2 | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x256_32x3_tn_align8>(T1::Par… |
+|      8.7 |     220,063,947 |        72 | 3,056,443.7 | 3,023,027.5 | 2,377,015 |  3,489,234 |   181,889.9 | ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn                                           |
+|      5.5 |     140,471,215 |        72 | 1,950,989.1 | 1,950,697.0 | 1,938,681 |  1,966,232 |     4,830.6 | void flashinfer::activation::act_and_mul_kernel<__nv_bfloat16, &silu, (unsigned int)8>(T1 *, const … |
+|      4.4 |     112,177,087 |        72 | 1,558,015.1 | 1,550,345.5 | 1,091,356 |  1,768,697 |   103,659.2 | void flashinfer::BatchPrefillWithPagedKVCacheKernel<(bool)1, flashinfer::KernelTraits<(flashinfer::… |
+|      3.5 |      87,749,280 |       144 |   609,370.0 |   609,774.0 |   563,038 |    653,885 |    37,519.6 | kernel_cutlass_kernel_flashinfernormkernelsfused_add_rmsnormFusedAddRMSNormKernel_object_at__tensor… |
+|      2.2 |      56,136,931 |        72 |   779,679.6 |   778,781.0 |   763,325 |    800,125 |     8,996.4 | void flashinfer::BatchQKApplyRotaryPosIdsCosSinCacheKernel<(bool)0, (unsigned int)128, (unsigned in… |
+|      1.8 |      46,222,939 |       144 |   320,992.6 |   320,734.5 |   138,464 |    504,350 |   178,431.3 | kernel_cutlass_kernel_flashinfernormkernelsrmsnormQKRMSNormKernel_object_at__tensorptrbf16gmemalign… |
+|      0.7 |      17,246,712 |        72 |   239,537.7 |   239,727.0 |   233,855 |    246,751 |     2,671.2 | void <unnamed>::store_kv_cache<(unsigned long)128, (unsigned long)1, (bool)0, (unsigned long)2048, … |
+|      0.7 |      17,229,722 |        72 |   239,301.7 |   239,455.0 |   235,231 |    244,191 |     1,779.6 | void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<c10::BFloat16>, std:… |
+|      0.3 |       6,518,789 |         2 | 3,259,394.5 | 3,259,394.5 | 3,258,227 |  3,260,562 |     1,651.1 | void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(T1::Par… |
+|      0.0 |         654,269 |         2 |   327,134.5 |   327,134.5 |   323,615 |    330,654 |     4,977.3 | kernel_cutlass_kernel_flashinfernormkernelsrmsnormRMSNormKernel_object_at__tensorptrbf16gmemalign12… |
+|      0.0 |         609,693 |        31 |    19,667.5 |    19,392.0 |    18,688 |     22,464 |       735.8 | void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::ArgMaxOps<… |
+|      0.0 |         444,478 |         2 |   222,239.0 |   222,239.0 |   196,223 |    248,255 |    36,792.2 | void <unnamed>::index_kernel<(unsigned long)128, (unsigned long)1, (bool)0, (unsigned long)5120, (u… |
+|      0.0 |         389,728 |        66 |     5,905.0 |     4,208.0 |     3,584 |     14,976 |     2,579.3 | void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void … |
+|      0.0 |         341,984 |        66 |     5,181.6 |     4,416.0 |     3,744 |     16,352 |     1,994.3 | void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void … |
+|      0.0 |         306,718 |        35 |     8,763.4 |    10,976.0 |     2,176 |     17,536 |     5,309.7 | void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator… |
+|      0.0 |         240,928 |        33 |     7,300.8 |     8,320.0 |     1,920 |     11,232 |     2,624.4 | void at::native::<unnamed>::CatArrayBatchedCopy_alignedK_contig<at::native::<unnamed>::OpaqueType<(… |
+|      0.0 |          75,456 |        33 |     2,286.5 |     2,208.0 |     2,144 |      3,232 |       254.0 | void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator… |
+|      0.0 |          48,960 |         2 |    24,480.0 |    24,480.0 |    24,416 |     24,544 |        90.5 | void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<c10::BFloat16, at::native::Ar… |
+|      0.0 |          41,375 |         3 |    13,791.7 |    13,984.0 |     9,664 |     17,727 |     4,034.9 | void at::native::<unnamed>::CatArrayBatchedCopy<at::native::<unnamed>::OpaqueType<(unsigned int)4>,… |
+|      0.0 |           9,728 |         2 |     4,864.0 |     4,864.0 |     4,864 |      4,864 |         0.0 | void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctorOnSelf_add<int>, std::array<cha… |
+|      0.0 |           5,984 |         2 |     2,992.0 |     2,992.0 |     2,976 |      3,008 |        22.6 | void at::native::vectorized_gather_kernel<(int)16, long>(char *, char *, T2 *, int, long, long, lon… |
++----------+-----------------+-----------+-------------+-------------+-----------+------------+-------------+------------------------------------------------------------------------------------------------------+
+

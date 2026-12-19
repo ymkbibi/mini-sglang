@@ -1,0 +1,22 @@
+{
+  "mode": "offline",
+  "model": "Qwen/Qwen3-8B",
+  "port": 1919,
+  "num_reqs": 16,
+  "input_len": 2048,
+  "output_len": 256,
+  "repeats": 2,
+  "seed": 42,
+  "memory_ratio": 0.88,
+  "cuda_graph_max_bs": 32,
+  "max_running_req": 64,
+  "max_prefill_length": 4096,
+  "max_seq_len_override": 4608,
+  "num_pages": null,
+  "cache_type": "naive",
+  "kv_cache_dtype": "fp8_e4m3",
+  "kv_cache_k_scale": 1.0,
+  "kv_cache_v_scale": 1.0,
+  "kv_fusion_mode": "v3",
+  "run_dir": "/content/runs/phase3_eval/qwen8b_fp8v3_bs16_in2048"
+}

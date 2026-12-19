@@ -1,0 +1,16 @@
+{
+  "timestamp_utc": "2026-12-19T08:57:00Z",
+  "source_commit": "0796cb428a80f931c75916cead8e5a844588024f",
+  "gpu": "NVIDIA L4",
+  "compute_capability": [
+    8,
+    9
+  ],
+  "torch_version": "2.9.1+cu128",
+  "cuda_version": "12.8",
+  "seed": 42,
+  "env": {
+    "MINISGL_DISABLE_OVERLAP_SCHEDULING": "",
+    "FLASHINFER_USE_TENSOR_CORES": ""
+  }
+}

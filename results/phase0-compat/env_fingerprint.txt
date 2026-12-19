@@ -1,0 +1,57 @@
+=== Timestamp (UTC) ===
+2026-12-13T10:28:28Z
+
+=== Source Commit ===
+d74763db7cb091fd801f7f2051c736f14bf467ac
+
+=== nvidia-smi ===
+Sun Dec 13 10:28:28 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L4                      Off |   00000000:00:03.0 Off |                    0 |
+| N/A   33C    P8             12W /   72W |       0MiB /  23034MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+=== nvcc --version ===
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+
+=== nsys ===
+NVIDIA Nsight Systems version 2025.3.1.0
+Timestamp counter supported: Yes
+
+CPU Profiling Environment Check
+Root privilege: enabled
+Linux Kernel Paranoid Level = 2
+Linux Distribution = Ubuntu
+Linux Kernel Version = 6.6.159+: OK
+Linux perf_event_open syscall available: OK
+Sampling trigger event available: OK
+Intel(c) Last Branch Record support: Not Available
+CPU Profiling Environment (process-tree): OK
+CPU Profiling Environment (system-wide): OK
+
+See the product documentation at https://docs.nvidia.com/nsight-systems for more information,
+including information on how to set the Linux Kernel Paranoid Level.
+
+=== Disk Usage ===
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         236G   89M  236G   1% /
+drive           236G   12G  224G   6% /content/drive

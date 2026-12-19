@@ -186,3 +186,4 @@ python3 -m sglang.launch_server --model "Qwen/Qwen3-32B" --tp 4 \
 - **[Detailed Features](./docs/features.md)**: Explore all available features and command-line arguments.
 - **[System Architecture](./docs/structures.md)**: Dive deep into the design and data flow of Mini-SGLang.
 - **[FP8 KV Cache & Triton Fused Kernel](./docs/fp8_kv_cache.md)**: Design, usage, microbenchmarks, accuracy, and L4 evaluation results.
+- **[Technical Blog (Chinese)](./docs/blog_fp8_kv_cache_triton_fusion.md)**: End-to-end deep dive on NVIDIA L4 FP8 KV Cache & V1/V2/V3 Triton kernel fusion with Roofline/Amdahl analysis and visual charts.

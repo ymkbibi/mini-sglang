@@ -1,0 +1,58 @@
+{
+  "mode": "offline",
+  "init_time_s": 9.578811186999928,
+  "warmup_time_s": 0.2784298349999972,
+  "kv_cache_dtype": "torch.bfloat16",
+  "kv_fusion_mode": "unfused",
+  "kv_cache_tokens": 70000,
+  "kv_cache_gib": 9.613174438476562,
+  "summary": {
+    "elapsed_s": {
+      "mean": 18.96836699133337,
+      "std": 0.037086248901825415,
+      "min": 18.926218858000084,
+      "max": 18.996001621999994
+    },
+    "output_tokens_per_s": {
+      "mean": 107.9695065598793,
+      "std": 0.21130346072673453,
+      "min": 107.81216177767288,
+      "max": 108.20967544366705
+    },
+    "total_tokens_per_s": {
+      "mean": 1835.4816115179483,
+      "std": 3.592158832354443,
+      "min": 1832.8067502204392,
+      "max": 1839.5644825423399
+    }
+  },
+  "repeats": [
+    {
+      "repeat": 0,
+      "elapsed_s": 18.926218858000084,
+      "total_input_tokens": 32768,
+      "total_output_tokens": 2048,
+      "output_tokens_per_s": 108.20967544366705,
+      "total_tokens_per_s": 1839.5644825423399,
+      "peak_allocated_gb": 17.924381256103516
+    },
+    {
+      "repeat": 1,
+      "elapsed_s": 18.982880494000028,
+      "total_input_tokens": 32768,
+      "total_output_tokens": 2048,
+      "output_tokens_per_s": 107.886682458298,
+      "total_tokens_per_s": 1834.0736017910658,
+      "peak_allocated_gb": 17.924381256103516
+    },
+    {
+      "repeat": 2,
+      "elapsed_s": 18.996001621999994,
+      "total_input_tokens": 32768,
+      "total_output_tokens": 2048,
+      "output_tokens_per_s": 107.81216177767288,
+      "total_tokens_per_s": 1832.8067502204392,
+      "peak_allocated_gb": 17.924381256103516
+    }
+  ]
+}

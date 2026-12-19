@@ -1,0 +1,57 @@
+{
+  "device": "NVIDIA L4",
+  "compute_capability": [
+    8,
+    9
+  ],
+  "config": {
+    "num_qo_heads": 32,
+    "num_kv_heads": 8,
+    "head_dim": 128,
+    "use_tensor_cores": true,
+    "seed": 42,
+    "out": "/content/runs/fi_fp8_compat.json"
+  },
+  "results": [
+    {
+      "name": "1_bf16_baseline",
+      "passed": true,
+      "detail": "BF16 prefill + decode finite OK",
+      "max_abs_err": null,
+      "mean_abs_err": null,
+      "cos_sim": null
+    },
+    {
+      "name": "2_fp8_prefill",
+      "passed": true,
+      "detail": "scale=1.0 vs BF16 (cos=0.999422)",
+      "max_abs_err": 0.15625,
+      "mean_abs_err": 0.0062009422108531,
+      "cos_sim": 0.9994219541549683
+    },
+    {
+      "name": "3_fp8_decode_same_pool",
+      "passed": true,
+      "detail": "scale=1.0 same pool vs BF16 (cos=0.999293)",
+      "max_abs_err": 0.04296875,
+      "mean_abs_err": 0.004859822802245617,
+      "cos_sim": 0.9992926120758057
+    },
+    {
+      "name": "4_fp8_non_unit_scale",
+      "passed": true,
+      "detail": "k_scale=0.5, v_scale=2.0 mean_err=0.00486 vs unscaled_err=0.07112",
+      "max_abs_err": 0.04296875,
+      "mean_abs_err": 0.004861101973801851,
+      "cos_sim": 0.9992921948432922
+    },
+    {
+      "name": "5_fp8_cuda_graph",
+      "passed": true,
+      "detail": "replay1 max_err=0.000000, replay2 max_err=0.000000",
+      "max_abs_err": 0.0,
+      "mean_abs_err": 0.0,
+      "cos_sim": 1.0
+    }
+  ]
+}

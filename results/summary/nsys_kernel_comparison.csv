@@ -1,0 +1,4 @@
+stage,decode_attn_avg_us,decode_attn_total_ms,pre_attn_kernel_families,pre_attn_launches,pre_attn_total_ms,pre_attn_decode_med_us_per_layer,note
+Phase 0: BF16 Unfused,282.46,315.23,3,4752,129.07,8.2,QKRMSNorm (2376) + RoPE (72+1116) + store_kv_cache (1188)
+Phase 1: FP8 Unfused,166.78,186.12,5,9504,145.39,16.96,Adds clamp (2376) + float8_copy (2376); 8 kernels/layer
+Phase 2: FP8 + Triton V3,166.63,185.96,1,1188,60.41,2.46,"Single _fused_qkv_norm_rope_store_kernel; 8x fewer launches, 6.9x faster decode"

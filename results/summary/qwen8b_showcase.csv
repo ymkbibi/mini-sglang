@@ -1,0 +1,4 @@
+workload,required_kv_tokens,bf16_kv_pool_tokens,fp8_kv_pool_tokens,bf16_mean_tok_s,bf16_std_tok_s,fp8_v3_mean_tok_s,fp8_v3_std_tok_s,speedup_pct,regime
+"bs=8, in=1024, out=256",10240,24001,48003,104.67,0.13,107.69,0.18,2.88,Fits in both pools (execution bound)
+"bs=32, in=1024, out=256",40960,24001,48003,169.47,0.04,275.37,1.51,62.49,Exceeds BF16 24k pool; fits in FP8 48k pool
+"bs=16, in=2048, out=256",36864,24001,48003,88.35,0.12,145.96,0.78,65.21,Exceeds BF16 24k pool; fits in FP8 48k pool
